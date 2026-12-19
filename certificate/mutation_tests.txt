@@ -1,0 +1,36 @@
+ok   (PASS as expected): unmodified certificate, widths 3-5
+ok   (FAIL as expected): certificate corruption C1 at w=3   [FAIL: C1: u_0(empty,empty) < 0 (w=3 D=0 at 0)]
+ok   (FAIL as expected): certificate corruption C1 at w=5   [FAIL: C1: u_0(empty,empty) < 0 (w=5 D=0 at 0)]
+ok   (FAIL as expected): certificate corruption C2 at w=3   [FAIL: C2: Bellman inequality violated (w=3 D=0 at 1)]
+ok   (FAIL as expected): certificate corruption C2 at w=5   [FAIL: C2: Bellman inequality violated (w=5 D=0 at 1)]
+ok   (FAIL as expected): certificate corruption C2inf at w=3   [FAIL: C2: Bellman inequality violated (w=3 D=0 at 0)]
+ok   (FAIL as expected): certificate corruption C2inf at w=5   [FAIL: C2: Bellman inequality violated (w=5 D=0 at 0)]
+ok   (FAIL as expected): certificate corruption C3 at w=3   [FAIL: C3: value exceeds f(m,w) (w=3 D=0 at 21)]
+ok   (FAIL as expected): certificate corruption C3 at w=5   [FAIL: C3: value exceeds f(m,w) (w=5 D=0 at 341)]
+ok   (FAIL as expected): certificate corruption C4 at w=3   [FAIL: C4: domination fails (w=3 D=0 at 120)]
+ok   (FAIL as expected): certificate corruption C4 at w=5   [FAIL: C4: domination fails (w=5 D=0 at 8021)]
+ok   (FAIL as expected): certificate corruption K5 at w=3   [FAIL: K out of range (w=3 D=0 at 5)]
+ok   (FAIL as expected): certificate corruption K5 at w=5   [FAIL: K out of range (w=5 D=0 at 5)]
+ok   (FAIL as expected): certificate corruption delD at w=3   [FAIL: rook-column sets missing or out of order (w=3 D=1 at 2)]
+ok   (FAIL as expected): certificate corruption delD at w=5   [FAIL: rook-column sets missing or out of order (w=5 D=1 at 2)]
+ok   (FAIL as expected): certificate corruption swapD at w=3   [FAIL: rook-column sets missing or out of order (w=3 D=1 at 2)]
+ok   (FAIL as expected): certificate corruption swapD at w=5   [FAIL: rook-column sets missing or out of order (w=5 D=1 at 2)]
+ok   (FAIL as expected): certificate corruption short at w=3   [FAIL: bad character / wrong length (w=3 D=0 at 589)]
+ok   (FAIL as expected): certificate corruption short at w=5   [FAIL: bad character / wrong length (w=5 D=0 at 21237)]
+ok   (FAIL as expected): certificate corruption maxup at w=3   [FAIL: C2: Bellman inequality violated (w=3 D=0 at 495)]
+ok   (FAIL as expected): certificate corruption maxup at w=5   [FAIL: C2: Bellman inequality violated (w=5 D=0 at 13698)]
+ok   (FAIL as expected): certificate corruption maxup at w=7   [FAIL: C2: Bellman inequality violated (w=7 D=0 at 644608)]
+ok   (PASS as expected): checker without C1 accepts corruption C1 (so C1 is load-bearing)
+ok   (PASS as expected): checker without C2 accepts corruption C2 (so C2 is load-bearing)
+ok   (PASS as expected): checker without C3 accepts corruption C3 (so C3 is load-bearing)
+ok   (PASS as expected): checker without C4 accepts corruption C4 (so C4 is load-bearing)
+ok   (FAIL as expected): checker rule mutation k12 on the true certificate   [FAIL: state count mismatch (w=3 D=0 at 590)]
+ok   (FAIL as expected): checker rule mutation k21 on the true certificate   [FAIL: C2: Bellman inequality violated (w=3 D=0 at 15)]
+ok   (FAIL as expected): checker rule mutation nW on the true certificate   [FAIL: state count mismatch (w=3 D=0 at 590)]
+ok   (FAIL as expected): checker rule mutation nP on the true certificate   [FAIL: state count mismatch (w=3 D=0 at 590)]
+ok   (FAIL as expected): checker rule mutation dfree on the true certificate   [FAIL: row count mismatch (w=3 D=1 at 17)]
+ok   (FAIL as expected): certificate from wrong generator g_extra [ w3:FAIL w4:FAIL w5:FAIL ]
+ok   (FAIL as expected): certificate from wrong generator g_drop21 [ w3:FAIL w4:PASS w5:FAIL ]
+ok   (FAIL as expected): certificate from wrong generator g_cnt [ w3:FAIL w4:FAIL w5:FAIL ]
+ok   (FAIL as expected): certificate from wrong generator g_wext [ w3:FAIL w4:FAIL w5:FAIL ]
+mutation tests: 35 as expected, 0 not as expected

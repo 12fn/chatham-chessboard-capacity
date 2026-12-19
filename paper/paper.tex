@@ -1,0 +1,490 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\full}{\operatorname{full}}
+\newcommand{\kf}{\operatorname{kf}}
+\newcommand{\W}{\mathsf{W}}
+\newcommand{\Pb}{\mathsf{P}}
+\newcommand{\N}{\mathsf{N}}
+\newcommand{\R}{\mathsf{R}}
+
+% board drawing: \board{rows}{cols}{list of {row/col/type}}, rows from the top
+\newcommand{\wpawn}[2]{\draw[thick,fill=white] (#2-0.5,-#1+0.5) circle (0.28);}
+\newcommand{\bpawn}[2]{\draw[thick,fill=black] (#2-0.5,-#1+0.5) circle (0.28);}
+\newcommand{\knight}[2]{\node[font=\sffamily\bfseries] at (#2-0.5,-#1+0.5) {N};}
+
+\title{The full capacity of the $m\times n$ chessboard}
+\author{Finnegan Norris}
+\address{Independent researcher}
+\thanks{Draft preprint, not peer reviewed. Programs, certificate and Lean files:
+\url{https://github.com/12fn/chatham-chessboard-capacity}.}
+\date{December 2026 (draft)}
+
+\begin{document}
+
+\begin{abstract}
+How many chess pieces of any kind, knights included, can be placed on an $m\times n$ board so that no piece attacks
+another, when attacks are colour-blind, ignore blocking, and pawns of both colours are allowed? Chatham answered this
+question without knights and asked how much knights can add once the board has at least three columns. We prove that
+for $m,n\ge 3$ the maximum is $\lceil 2m/3\rceil n$ plus a correction of at most $2$ that depends only on $m\bmod 3$,
+$n\bmod 4$ and whether $m=3$. Compared with the knight-free maximum, knights add exactly one piece when $m$ is a multiple
+of $3$ and $n\equiv 2\pmod 4$ with $n\ge 6$, or when $m=3$ and $n\equiv 3\pmod 4$, and nothing otherwise. In particular the
+maxima that Chatham computed for boards up to $8\times 8$ are confirmed. The lower bound uses, besides Chatham's
+knight-free patterns, a three-row block with knights from his earlier construction for $3k\times n$ boards. The upper bound reduces, by cutting the board into column blocks
+of width $4$ to $7$, to a finite transfer-matrix computation, which we publish together with a small independent
+checker. Widths $3$ and $4$ and the reduction are also verified in the Lean proof assistant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+We use the conventions of Chatham~\cite{Cha26}. Square $(i,j)$ is in row $i$, counted from the top, and column $j$,
+counted from the left. A king, rook, bishop or queen attacks as in chess, but without blocking: a rook on $(i,j)$
+attacks every other square of row $i$ and of column $j$, a bishop attacks every other square $(u,v)$ with $u+v=i+j$ or
+$u-v=i-j$, and a queen attacks like both. A white pawn on $(i,j)$ attacks $(i-1,j\pm1)$, a black pawn on $(i,j)$
+attacks $(i+1,j\pm1)$, and a knight on $(i,j)$ attacks the eight squares $(i\pm1,j\pm2)$ and $(i\pm2,j\pm1)$. Colours
+play no other role: any piece may be attacked by any piece. An arrangement is \emph{legal} if no piece attacks another
+piece. Because pawns attack along a fixed direction, an $m\times n$ board and an $n\times m$ board are different
+problems.
+
+The \emph{full capacity} $\full(m,n)$ is the largest number of pieces in a legal arrangement on the $m\times n$ board;
+the \emph{knight-free capacity} $\kf(m,n)$ is the same maximum when knights are not allowed. Chatham~\cite[Prop.~4]{Cha26}
+proved that, for $m\ge3$ and $n\ge2$, with $T=\lceil 2m/3\rceil n$,
+\[
+\kf(m,n)=\begin{cases}
+T & \text{if $n$ is even,}\\
+T+1 & \text{if $n$ is odd and $m=3$,}\\
+T+2-(m\bmod 3) & \text{if $n$ is odd and $m\ge 4$.}
+\end{cases}
+\]
+In the knight-free case pawns alone are optimal. Knights can do better: on the $3\times3$ board a knight fits in the
+centre of a seven-pawn arrangement, so $\full(3,3)=8>7=\kf(3,3)$, and on boards with two columns Chatham showed that
+$\full(m,2)=2\lceil 3m/4\rceil$, much more than $\kf(m,2)=2\lceil 2m/3\rceil$
+\cite[Section~5, Open problem~1]{Cha26}. For boards with more columns he
+wrote that experiments with MiniZinc suggest that the difference is at most~$1$, and asked how large it is. The full
+capacity is Open question~1 of Chatham's earlier paper~\cite{Cha24}, which asks for the maximum number of mutually
+non-attacking pieces of mixed type. That paper gives constructions that fill at least two-thirds of the board, among
+them a three-row block with knights and pawns \cite[Prop.~5]{Cha24}, a table of maxima for boards up to $8\times8$
+found with MiniZinc models \cite[Table~2]{Cha24}, and asymptotic upper bounds that are conditional on the values in
+that table \cite[Props.~8 and~9]{Cha24}.
+
+Our main result answers the question completely.
+
+\begin{theorem}\label{thm:main}
+For all $m\ge3$ and $n\ge3$, with $T=\lceil 2m/3\rceil n$,
+\[
+\full(m,n)=f(m,n):=\begin{cases}
+T+1 & \text{if $n\equiv 2\pmod 4$, $n\ge6$ and $3\mid m$,}\\
+T & \text{if $n$ is even otherwise,}\\
+2n+1 & \text{if $m=3$ and $n\equiv 1\pmod 4$,}\\
+2n+2 & \text{if $m=3$ and $n\equiv 3\pmod 4$,}\\
+T+2-(m\bmod 3) & \text{if $n$ is odd and $m\ge4$.}
+\end{cases}
+\]
+\end{theorem}
+
+For $m=3$ and $n$ odd we have $T=2n$, so the third and fourth lines are $T+1$ and $T+2$. Comparing with Chatham's
+formula gives the answer to his question.
+
+\begin{corollary}\label{cor:diff}
+For $m,n\ge3$, $\full(m,n)-\kf(m,n)\in\{0,1\}$. The difference is $1$ exactly on the boards $3a\times(4b+2)$ with
+$a,b\ge1$ and $3\times(4b+3)$ with $b\ge0$.
+\end{corollary}
+
+Table~\ref{tab:values} shows the values for small boards. Boards with at most two rows can be filled completely (a row
+of white pawns above a row of black pawns), so $\full(m,n)=mn$ for $m\le2$; boards with one column hold $m$ pieces; the
+two-column case is Chatham's. Together with Theorem~\ref{thm:main} this determines the full capacity of every
+rectangular board.
+
+Chatham's Table~2 in~\cite{Cha24} lists the maxima for $1\le m,n\le 8$ with queens, rooks, bishops, knights and pawns
+of both colours (no kings; by Lemma~\ref{lem:kbq} below, kings do not change the maximum). Its $36$ entries with
+$3\le m,n\le 8$ all agree with $f(m,n)$ (rows $3$--$8$ and columns $3$--$8$ of Table~\ref{tab:values}). Theorem~\ref{thm:main}
+therefore confirms that table with a proof and extends it to all boards.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{r|rrrrrrrrrr}
+$m\backslash n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\\hline
+3 & \textbf{8} & 8 & 11 & \textbf{13} & \textbf{16} & 16 & 19 & \textbf{21} & \textbf{24} & 24\\
+4 & 10 & 12 & 16 & 18 & 22 & 24 & 28 & 30 & 34 & 36\\
+5 & 12 & 16 & 20 & 24 & 28 & 32 & 36 & 40 & 44 & 48\\
+6 & 14 & 16 & 22 & \textbf{25} & 30 & 32 & 38 & \textbf{41} & 46 & 48\\
+7 & 16 & 20 & 26 & 30 & 36 & 40 & 46 & 50 & 56 & 60\\
+8 & 18 & 24 & 30 & 36 & 42 & 48 & 54 & 60 & 66 & 72\\
+9 & 20 & 24 & 32 & \textbf{37} & 44 & 48 & 56 & \textbf{61} & 68 & 72
+\end{tabular}
+\medskip
+\caption{$\full(m,n)$ for $3\le m\le 9$ and $3\le n\le 12$. Bold entries exceed $\kf(m,n)$ by one; all other entries
+equal it.}
+\label{tab:values}
+\end{table}
+
+\subsection*{Outline}
+The lower bound $\full\ge f$ is an explicit construction (Section~\ref{sec:lower}). Besides Chatham's knight-free
+patterns it uses a three-row strip of period four that contains knights; this strip is the bottom block of Chatham's
+construction in \cite[Prop.~5]{Cha24}, turned upside down. For the upper bound (Sections~\ref{sec:reductions}
+and~\ref{sec:upper}) we first replace kings, bishops and queens by white pawns, and relax the rook rule so that rooks
+become a fixed set of columns that ordinary pieces avoid. In what remains, two rows interact only if they are at most
+two apart, so a board of fixed width $w$ is a walk in a finite graph. A finite computation for $w=3,\dots,7$
+(Section~\ref{sec:computation}) bounds every such walk, and cutting a wide board into blocks of width $4$ to $7$
+finishes the proof. The computation comes with a certificate and an independent checker; widths~$3$ and~$4$ and the
+cutting argument are also checked in Lean~4 (Section~\ref{sec:lean}).
+
+\section{Lower bounds}\label{sec:lower}
+
+We write $\W$ for a white pawn, $\Pb$ for a black pawn and $\N$ for a knight. All our arrangements use only these
+pieces, so legality is a local matter: a $\W$ only threatens the row above it, a $\Pb$ only the row below it, and a
+knight only rows at distance one or two.
+
+\subsection{Chatham's patterns}
+The \emph{$m$-layer} pattern \cite[Section~2]{Cha26} puts $\W$ on every square of rows $1,4,7,\dots$, $\Pb$ on every
+square of rows $2,5,8,\dots$, and leaves rows $3,6,9,\dots$ empty. It is legal and has $\lceil 2m/3\rceil n$ pieces.
+For $n$ odd and $m\ge4$, Chatham's \emph{loopy pattern with roofs} \cite[Section~2, items 2 and~4]{Cha26} has $T+1$
+pieces when $m\equiv1\pmod 3$ and $T+2$ pieces when $3\mid m$ and $m\ge 6$. Together these give
+$\full(m,n)\ge f(m,n)$ whenever $m\ge4$ and we are not in the first case of Theorem~\ref{thm:main}.
+
+\subsection{The knighted strip}
+For $n\ge1$ let $S(n)$ be the following arrangement on the $3\times n$ board. Columns are filled according to their
+residue modulo~$4$:
+\begin{center}
+\begin{tabular}{c|cccc}
+column $j$ & $j\equiv1$ & $j\equiv2$ & $j\equiv3$ & $j\equiv0$\\\hline
+row 1 & $\W$ & -- & $\W$ & --\\
+row 2 & $\W$ & $\N$ & $\W$ & --\\
+row 3 & $\Pb$ & $\Pb$ & $\Pb$ & --
+\end{tabular}
+\end{center}
+Figure~\ref{fig:strip} shows $S(10)$.
+
+The strip is not new. Reversing the order of the rows and exchanging the colours of all pawns maps legal arrangements
+to legal arrangements, since it exchanges the attack vectors of white and black pawns and preserves those of every
+other piece. It maps $S(n)$ to the bottom three rows of the arrangement in Chatham's proof of \cite[Prop.~5]{Cha24}: a
+row of white pawns with every fourth square empty, a row with knights in columns $2,6,10,\dots$, empty squares in
+columns $4,8,12,\dots$ and black pawns elsewhere, and a row of black pawns below the black pawns of that row. Chatham uses
+the block to fill at least two-thirds of a $3k\times n$ board; here we need its exact number of pieces.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray] (0,0) grid (10,-3);
+\foreach \j in {1,3,5,7,9} {\wpawn{1}{\j}\wpawn{2}{\j}\bpawn{3}{\j}}
+\foreach \j in {2,6,10} {\knight{2}{\j}\bpawn{3}{\j}}
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray] (0,0) grid (10,-6);
+\foreach \j in {1,3,5,7,9} {\wpawn{1}{\j}\wpawn{2}{\j}\bpawn{3}{\j}}
+\foreach \j in {2,6,10} {\knight{2}{\j}\bpawn{3}{\j}}
+\foreach \j in {1,...,10} {\wpawn{5}{\j}\bpawn{6}{\j}}
+\end{tikzpicture}
+\caption{Left: the knighted strip $S(10)$, with $21=2\cdot10+1$ pieces. Right: $S(10)$ on top of a $3$-layer pattern
+whose first row is empty, a legal arrangement of $41=\lceil 2\cdot 6/3\rceil\cdot 10+1$ pieces on the $6\times10$ board.
+Open circles are white pawns, filled circles black pawns.}
+\label{fig:strip}
+\end{figure}
+
+\begin{lemma}\label{lem:strip}
+$S(n)$ is legal and has $2n+[n\equiv1,2 \pmod 4]+2[n\equiv3\pmod4]$ pieces, where $[\,\cdot\,]$ is $1$ if the
+condition holds and $0$ otherwise. In particular $\full(3,n)\ge f(3,n)$ for
+every $n\ge3$.
+\end{lemma}
+
+\begin{proof}
+We check every piece that attacks some square of the board. A white pawn in row~$1$ and a black pawn in row~$3$ attack
+only squares outside the board. A white pawn on $(2,j)$ has $j$ odd and attacks $(1,j\pm1)$; these squares are in even
+columns, and row~$1$ is empty in even columns. A knight on $(2,j)$ has $j\equiv2\pmod4$. Its squares $(1,j\pm2)$ and
+$(3,j\pm2)$ lie in columns $\equiv0\pmod 4$, which are empty, and its other four squares lie outside the three rows.
+So the arrangement is legal. A full period of four columns holds $3+2+3+0=8$ pieces, and the first $1$, $2$, $3$
+columns of a period hold $3$, $5$, $8$. Hence $|S(4b+r)|=8b+(0,3,5,8)_r$, which is the stated count. Comparing with
+Theorem~\ref{thm:main}: for $n\equiv0$ it is $2n=T$; for $n\equiv2$ it is $2n+1=T+1$ (and $n\ge6$ since $n\ge3$); for
+$n\equiv1$ and $n\equiv3$ it is $2n+1$ and $2n+2$.
+\end{proof}
+
+\begin{lemma}\label{lem:stack}
+If $3\mid m$ and $n\equiv2\pmod4$, then $\full(m,n)\ge\lceil 2m/3\rceil n+1$.
+\end{lemma}
+
+Up to the symmetry above, the arrangement in the following proof is the one of \cite[Prop.~5]{Cha24}; we only add the
+exact count.
+
+\begin{proof}
+Let $m=3a$. Place $S(n)$ on rows $1$--$3$. For $t=1,\dots,a-1$ leave row $3t+1$ empty, fill row $3t+2$ with $\W$ and
+row $3t+3$ with $\Pb$. Inside rows $1$--$3$ there is no attack by Lemma~\ref{lem:strip}. A white pawn in row $3t+2$
+attacks only row $3t+1$, and a black pawn in row $3t+3$ or row~$3$ attacks only the next row, which is empty or off
+the board. The knights of row~$2$ reach row~$4$ only at distance two, and row~$4$ is empty. So the arrangement is
+legal, and it has $(2n+1)+2n(a-1)=2an+1=\lceil 2m/3\rceil n+1$ pieces.
+\end{proof}
+
+Lemmas~\ref{lem:strip} and~\ref{lem:stack} and Chatham's patterns give $\full(m,n)\ge f(m,n)$ for all $m,n\ge3$.
+As a check, a short program builds the pattern for every $3\le m,n\le 40$ and verifies legality with the original rules
+for all seven piece types and the piece count; there are no failures.
+
+\section{Three reductions}\label{sec:reductions}
+
+\begin{lemma}[Sub-boards]\label{lem:sub}
+Let $\mathcal A$ be a legal arrangement on an $m\times n$ board. The pieces of $\mathcal A$ in any block of consecutive
+columns, or of consecutive rows, form a legal arrangement of that block, viewed as a board on its own. Consequently
+$\full(m,n_1+n_2)\le\full(m,n_1)+\full(m,n_2)$ and $\full(m_1+m_2,n)\le\full(m_1,n)+\full(m_2,n)$.
+\end{lemma}
+
+\begin{proof}
+Whether a piece of a given type on square $s$ attacks square $s'$ depends only on the difference $s'-s$, because nothing
+blocks. Renumbering the rows or columns of the block shifts both squares by the same amount.
+\end{proof}
+
+\begin{lemma}[Kings, bishops and queens]\label{lem:kbq}
+In a legal arrangement, replacing a king, bishop or queen by a white pawn on the same square gives a legal arrangement.
+\end{lemma}
+
+\begin{proof}
+A white pawn on $(i,j)$ attacks only $(i-1,j\pm1)$, and a king, a bishop and a queen on $(i,j)$ all attack these two
+squares. So the new pawn attacks nothing that the old piece did not. Whether the square $(i,j)$ is attacked does not
+depend on the piece standing on it.
+\end{proof}
+
+So we may assume that only $\W$, $\Pb$, $\N$ and rooks $\R$ occur. Rooks are long-range pieces, and we remove them by
+a relaxation.
+
+\begin{definition}
+Let $D$ be a set of columns of a board of width $w$. A row is an \emph{ordinary row} if its pieces are $\W$, $\Pb$ or
+$\N$ and it is empty in the columns of $D$. It is a \emph{rook row} if it contains exactly one piece, called a
+\emph{rook-row piece}, and that piece stands in a column of $D$. An arrangement is \emph{$D$-admissible} if every row is
+an ordinary row or a rook row, and no piece attacks a piece in a different row, where $\W$, $\Pb$ and $\N$ attack as
+usual and a rook-row piece attacks nothing (it can still be attacked). Let $M_D(m,w)$ be the largest number of pieces in
+a $D$-admissible arrangement on the $m\times w$ board.
+\end{definition}
+
+\begin{lemma}[Rooks]\label{lem:rook}
+Let $\mathcal A$ be a legal arrangement of pieces $\W$, $\Pb$, $\N$, $\R$ on an $m\times w$ board, and let $D$ be the
+set of columns that contain a rook. Then $\mathcal A$, with each rook read as a rook-row piece, is $D$-admissible.
+Hence $\full(m,w)\le\max_D M_D(m,w)$, the maximum over all sets of columns $D$.
+\end{lemma}
+
+\begin{proof}
+A rook attacks every other square of its row and of its column. So a row containing a rook contains nothing else, and
+it is a rook row because its rook stands in a column of~$D$. A column of $D$ contains a rook and therefore no other
+piece, so every row without a rook is empty on $D$; such a row consists of $\W$, $\Pb$, $\N$ and is an ordinary row.
+White pawns, black pawns and knights never attack a square in their own row, since each of their attack vectors
+$(\Delta i,\Delta j)$ has $\Delta i\ne0$. Hence an ordinary row imposes no condition on itself, and a rook row has only
+one piece. The only conditions left are between pieces in different rows. Those involving $\W$, $\Pb$ or $\N$ as the
+attacker hold because $\mathcal A$ is legal, and the definition of $D$-admissible imposes no others. The bound follows
+with Lemma~\ref{lem:kbq}.
+\end{proof}
+
+The relaxation forgets that two rooks may not share a column and that a rook attacks the other rook rows; both only
+enlarge the set of admissible arrangements. The column condition cannot be dropped as well: if a rook row is simply a
+single inert piece anywhere, with no condition on the other rows, the maximum on the $3\times4$ board becomes $9$,
+whereas $\full(3,4)=8$.
+
+\section{The upper bound}\label{sec:upper}
+
+Fix a width $w$ and a set $D$. In a $D$-admissible arrangement two rows interact only if they are at distance one
+(pawns, and knight moves $(\pm1,\pm2)$) or two (knight moves $(\pm2,\pm1)$). We call two rows $A$ above $B$ at distance
+$d\in\{1,2\}$ \emph{compatible} if no piece of one attacks a piece of the other in this position. A \emph{state} is a
+pair $(A,B)$ of rows that are compatible at distance~$1$. A row sequence $r_1,\dots,r_m$ is admissible exactly when,
+after two empty rows $r_{-1}=r_0=\varnothing$ are put on top, every three consecutive rows $r_{k-1},r_k,r_{k+1}$ satisfy:
+$(r_{k-1},r_k)$ and $(r_k,r_{k+1})$ are states, and $r_{k-1},r_{k+1}$ are compatible at distance~$2$. We call such a
+triple a \emph{step} from the state $(r_{k-1},r_k)$ to $(r_k,r_{k+1})$. Empty rows are compatible with everything, so the
+two extra rows change nothing.
+
+\begin{lemma}[Certificates]\label{lem:cert}
+Fix $w$ and $D$. Let $K\ge6$ and let $u_0,\dots,u_K$ be functions from states to $\mathbb Z\cup\{-\infty\}$ such that
+\begin{enumerate}
+\item[(C1)] $u_0(\varnothing,\varnothing)\ge0$;
+\item[(C2)] for $0\le k<K$ and every step $(A,B)\to(B,C)$ with $u_k(A,B)>-\infty$: $u_{k+1}(B,C)\ge u_k(A,B)+|C|$;
+\item[(C3)] for $1\le k\le K$ and every state $s$: $u_k(s)\le f(k,w)$;
+\item[(C4)] for every state $s$ with $u_K(s)>-\infty$: $u_{K-3}(s)>-\infty$ and $u_K(s)\le u_{K-3}(s)+2w$.
+\end{enumerate}
+Here $|C|$ is the number of pieces of $C$, and $f(k,w)$ is the function of Theorem~\ref{thm:main}, extended by
+$f(k,w)=kw$ for $k\le 2$. Then $M_D(m,w)\le f(m,w)$ for every $m\ge1$.
+\end{lemma}
+
+\begin{proof}
+For $k>K$ define $u_k=u_{k-3}+2w$ (with $-\infty+2w=-\infty$). We first show that (C2) holds for every $k\ge0$. For
+$k=K$ and a step $(A,B)\to(B,C)$ with $u_K(A,B)$ finite, (C4) and (C2) at level $K-3$ give
+\[u_K(A,B)+|C|\le u_{K-3}(A,B)+2w+|C|\le u_{K-2}(B,C)+2w=u_{K+1}(B,C).\]
+For $k>K$, $u_k(A,B)+|C|=u_{k-3}(A,B)+2w+|C|\le u_{k-2}(B,C)+2w=u_{k+1}(B,C)$ by induction.
+
+Now let $r_1,\dots,r_m$ be a $D$-admissible arrangement and put $r_{-1}=r_0=\varnothing$. By induction on $k$, the
+number of pieces in rows $1,\dots,k$ is at most $u_k(r_{k-1},r_k)$, and in particular this value is finite: for $k=0$
+this is (C1), and the induction step is (C2) applied to the step $(r_{k-1},r_k)\to(r_k,r_{k+1})$. So the arrangement has
+at most $u_m(r_{m-1},r_m)$ pieces. For $m\le K$ this is at most $f(m,w)$ by (C3). For $m>K\ge6$ we use the identity
+$f(m,w)=f(m-3,w)+2w$, valid for $m\ge7$: indeed $\lceil 2m/3\rceil=\lceil2(m-3)/3\rceil+2$, and the correction term of
+$f$ depends only on $m\bmod3$, on $w$, and on whether $m=3$, while $m-3\ge4$. Induction on $m$ gives
+$u_m(s)=u_{m-3}(s)+2w\le f(m-3,w)+2w=f(m,w)$.
+\end{proof}
+
+The natural choice is $u_k=v_k$, where $v_k(A,B)$ is the largest number of pieces in a $D$-admissible arrangement of
+$k$ rows ending with the rows $A,B$ ($-\infty$ if there is none). It satisfies (C1) and (C2) with equality in the
+sense of a maximum: $v_0$ is $0$ at $(\varnothing,\varnothing)$ and $-\infty$ elsewhere, and
+$v_{k+1}(B,C)=\max_A\,(v_k(A,B)+|C|)$ over all steps $(A,B)\to(B,C)$. This is a max-plus linear recursion, so once
+$v_{k_0}\le v_{k_0-3}+2w$ holds for one $k_0$, it holds for all larger $k$; this is how $K$ is found.
+
+\begin{proposition}\label{prop:fixed}
+For $w\in\{3,4,5,6,7\}$ and every set $D$ of columns there are $u_0,\dots,u_K$ satisfying (C1)--(C4). Consequently
+$\full(m,w)\le f(m,w)$ for all $m\ge1$ and $3\le w\le 7$.
+\end{proposition}
+
+\begin{proof}
+The functions are the exact values $v_k$, computed as described in Section~\ref{sec:computation}, and (C1)--(C4) are
+verified by machine. The consequence follows from Lemmas~\ref{lem:cert}, \ref{lem:rook} and~\ref{lem:kbq}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bound is Section~\ref{sec:lower}. For the upper bound, the case $n=3$ is Proposition~\ref{prop:fixed}. For
+$n\ge4$ write $n=4b+r$ with $b\ge1$ and $0\le r\le3$, and cut the columns into $b-1$ blocks of width $4$ and one block
+of width $4+r\in\{4,\dots,7\}$. Lemma~\ref{lem:sub} and Proposition~\ref{prop:fixed} give
+\[\full(m,n)\le(b-1)f(m,4)+f(m,4+r).\]
+Write $t=\lceil 2m/3\rceil$ and $f(m,w)=tw+e(m,w)$. Then $e(m,4)=0$. For $w\ge4$ the correction $e(m,w)$ depends on $w$
+only through the parity of $w$ and the residue of $w$ modulo~$4$; the condition $n\ge6$ in the first case of
+Theorem~\ref{thm:main} is automatic for $n\equiv2\pmod 4$ and $n\ge4$. Since $4+r\equiv n\pmod 4$, we get
+$e(m,4+r)=e(m,n)$, and the right-hand side equals $t(4b-4)+t(4+r)+e(m,n)=f(m,n)$.
+\end{proof}
+
+Width-$4$ blocks are used because $\full(m,4)=4\lceil 2m/3\rceil$ has no correction term. Chatham's knight-free proof
+cuts into width-$2$ blocks, which does not work here: knights raise the capacity of the $m\times2$ board to
+$2\lceil 3m/4\rceil$.
+
+\begin{remark}\label{rem:w4}
+For $w=4$ the domination step is not needed. By Lemma~\ref{lem:sub} for rows, $\full(m,4)\le\full(3,4)\lfloor m/3\rfloor
++4(m\bmod 3)$, so the bound for width $4$ follows from $\full(3,4)\le 8$, which is the case $k=3$ of the computation.
+\end{remark}
+
+\section{The computation}\label{sec:computation}
+
+\subsection{What is computed}
+Fix $w\in\{3,\dots,7\}$ and $D\subseteq\{1,\dots,w\}$; there are $2^w$ choices of $D$ and $248$ pairs $(w,D)$ in all.
+\begin{itemize}
+\item \emph{Rows.} An ordinary row is a word in $\{\varnothing,\W,\Pb,\N\}^w$ that is empty on $D$; there are
+$4^{w-|D|}$ of them. There are $|D|$ rook rows.
+\item \emph{Compatibility.} Rows $A$ above $B$ at distance $d$ are compatible if there are no columns $j,j'$ such that
+both $A_j$ and $B_{j'}$ are pieces and either $A_j$ attacks the vector $(d,j'-j)$ or $B_{j'}$ attacks $(-d,j-j')$. Here
+$\W$ attacks $(-1,\pm1)$, $\Pb$ attacks $(1,\pm1)$, $\N$ attacks $(\pm1,\pm2)$ and $(\pm2,\pm1)$, and a rook-row piece
+attacks nothing.
+\item \emph{Recursion.} $v_0$ and $v_{k+1}$ as in Section~\ref{sec:upper}, for $k=0,1,2,\dots$, until the first
+$K\ge6$ with $v_K\le v_{K-3}+2w$ at every state (finite values only where $v_{K-3}$ is finite).
+\end{itemize}
+For $D=\varnothing$ there are $590$, $3235$, $21\,238$, $130\,689$ and $785\,843$ states for $w=3,\dots,7$. The
+largest $K$ over all $D$ is $12$, $6$, $11$, $8$, $11$. In every case $v_k\le f(k,w)$, and for $D=\varnothing$
+equality $\max v_k=f(k,w)$ holds for all $k\le 24$; nonempty $D$ never do better than $D=\varnothing$.
+
+\subsection{Certificate and checker}
+The tables $v_0,\dots,v_K$ for all $248$ pairs $(w,D)$ form the certificate: $4\,243\,344$ states, about $34$\,MB of
+text. Rows are listed in a fixed order (ordinary rows by the base-$4$ code $\sum_j c_j4^{j-1}$ with
+$\varnothing,\W,\Pb,\N\mapsto0,1,2,3$, then rook rows by column), states in lexicographic order of their two rows, and
+each value is a single character. The checker is a C program of under two hundred lines that shares no code with the
+programs that produced the tables. It reads only the numbers. It rebuilds the rows, the compatibility relations and the
+list of states from the attack rules above, and then verifies (C1)--(C4) of Lemma~\ref{lem:cert} for every pair
+$(w,D)$, that is $1.3\times10^9$ instances of (C2). It ends with one line beginning \texttt{PASS} or \texttt{FAIL}.
+
+We tested the checker by mutation. It rejects certificates in which one value is lowered or replaced by $-\infty$, one
+maximum is raised, the last level is removed (so that (C4) is claimed one level too early), $K<6$, a set $D$ is missing
+or out of order, or a line is truncated. For each of (C1)--(C4), the checker with that test switched off accepts a
+corresponding corrupted certificate, so every test is needed. With the knight's $(\pm2,\pm1)$ moves, the knight's
+$(\pm1,\pm2)$ moves, or either pawn rule removed from the checker, or with $D$ ignored, the true certificate is
+rejected. Certificates produced under a wrong model (an extra knight move, an extra white-pawn move, or knights not
+counted) are rejected at widths $3$, $4$ and~$5$. A certificate computed without the knight's $(\pm2,\pm1)$ moves is
+rejected at widths $3$ and~$5$; at width~$4$ those moves happen not to change any value.
+
+\subsection{Independent confirmation}
+The tables were computed by three programs written independently, in separate agent sessions (see \emph{Use of AI
+tools}): one in C++ whose states summarise the upper row by
+\{empty, non-knight, knight\} per column, one in Java on full pairs of rows, and one written during an independent
+audit of the argument, also on full pairs. They agree on every maximum for $k\le 16$ and on the level at which
+domination first holds. A fourth program produced the certificate; its maxima agree with the others as well. Two further checks use the original rules with all seven piece types and do
+not rely on Lemmas~\ref{lem:kbq}--\ref{lem:rook}. An exhaustive search confirms $\full(m,n)=f(m,n)$ on all $25$
+boards with $m,n\ge3$ and $mn\le30$. The CP-SAT solver of OR-Tools \cite{ORT} proves optimality of $f(m,n)$ on all
+boards with $3\le m,n\le10$, on $64$ further boards with $n\le18$, and on a number of larger boards, among them
+$3\times23$, $6\times22$ and $15\times10$.
+
+\subsection{Re-running}
+The programs and the certificate are available at the address given under \emph{Code availability}. The generator
+\texttt{certificate/gen\_cert.cpp} writes the certificate (about ten seconds on six cores) and
+\texttt{certificate/check\_cert.c} checks it (about one minute on one core); \texttt{certificate/mutation\_tests.sh}
+repeats the mutation tests. The three transfer-matrix programs are in \texttt{transfer-matrix/} and \texttt{audit/}.
+
+\section{Formal verification}\label{sec:lean}
+
+Widths $3$ and $4$, and the reduction from all widths to widths $3$--$7$, are verified in Lean~4 \cite{Lean} with
+Mathlib \cite{Mathlib}. The formal statement models an arrangement on the $m\times n$ board as a function from squares
+to $\{\text{empty},\mathrm K,\mathrm Q,\mathrm R,\mathrm B,\N,\W,\Pb\}$, with the attack relation written out from the
+coordinate rules of Section~1; legality and the piece count are the obvious ones. The theorems are
+\begin{itemize}
+\item \texttt{upper\_bound\_width3}: every legal arrangement on an $m\times3$ board has at most $f(m,3)$ pieces;
+\item \texttt{upper\_bound\_width4}: the same for $m\times4$ boards and $f(m,4)$;
+\item \texttt{upper\_bound\_of\_widths567}: if the bound $f(m,w)$ holds for all $m$ and $w=5,6,7$, then it holds for
+all $m$ and all $n\ge3$.
+\end{itemize}
+The proofs formalise Lemma~\ref{lem:sub} for column blocks, and Lemmas~\ref{lem:kbq} and~\ref{lem:rook}, in the
+form ``every legal arrangement yields an admissible row sequence'', for arbitrary width. The finite part differs from
+Section~\ref{sec:computation}. For $w=4$ it is Remark~\ref{rem:w4}: the kernel checks that three consecutive admissible
+rows hold at most $8$ pieces. For $w=3$ a single potential suffices, because $f(m,3)=2m+2$ for $m\ge2$ grows by exactly
+$2$ per row: a function $\phi_D$ on states with values in $\{-3,\dots,2\}$ and $\phi_D(\varnothing,\varnothing)=0$
+satisfies $\phi_D(B,C)\ge\phi_D(A,B)+|C|-2$ on every step, so every $m$-row arrangement has at most $2m+2$ pieces.
+Both finite checks are run by the Lean kernel (\texttt{decide +kernel}); no \texttt{native\_decide} is used, and all
+theorems depend only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+Widths $5$--$7$ are not formalised: they rest on the certificate of Section~\ref{sec:computation}.
+
+\section{Remarks}
+
+\begin{remark}[A misprint]
+In \cite[Section~1]{Cha26} the last square attacked by a knight on $(i,j)$ is printed as $(i+2,j+2)$. The sentence before
+it (opposite corners of a $2\times3$ or $3\times2$ rectangle) and the rest of the paper make clear that $(i+2,j+1)$ is
+meant, and we use the usual knight throughout.
+\end{remark}
+
+\begin{remark}[Narrow boards]
+Theorem~\ref{thm:main} needs $n\ge3$. For $n=2$, Chatham showed $\full(m,2)=2\lceil 3m/4\rceil$ by cutting into blocks
+of four rows and using the knighted layer pattern \cite[Section~5, Open problem~1]{Cha26}; this difference
+$\full-\kf$ grows with $m$, which is why his question excluded two columns.
+\end{remark}
+
+\begin{remark}[Corollary~\ref{cor:diff}]
+The corollary combines Theorem~\ref{thm:main} with \cite[Prop.~4]{Cha26}. As printed, the proof of that proposition
+treats odd $n$ and $m=3a+i$ with $a>1$; the same argument, using \cite[Prop.~3]{Cha26} for the three-column strip,
+covers $m=4$ and $m=5$.
+\end{remark}
+
+\section*{Use of AI tools}
+The constructions, proofs, programs, certificate and Lean formalisation in this note were produced by AI agents
+(Anthropic's Claude models) working under the author's direction; the author chose the problem, directed the work and
+takes full responsibility for the content. The finite computation was carried out by three independently written
+programs, which agree on every value, and re-verified from a stored certificate by a separate checker; the argument as
+a whole was audited by an independent AI agent, and widths $3$ and $4$ and the reduction are checked by the Lean
+kernel. No part of the argument has been checked line by line by a human mathematician. The text was drafted with AI
+assistance.
+
+\section*{Code availability}
+Programs, certificate, checker, mutation tests and Lean files:
+\url{https://github.com/12fn/chatham-chessboard-capacity}.
+
+\begin{thebibliography}{9}
+\bibitem{Cha24} D.~Chatham, Arrangements of mutually non-attacking chess pieces of mixed type, \emph{Recreational
+Mathematics Magazine} \textbf{11}(18) (2024), 1--16. DOI 10.2478/rmm-2024-0001.
+\bibitem{Cha26} D.~Chatham, How many mutually non-attacking, non-knight pieces can we place on an $m\times n$
+chessboard?, \emph{Recreational Mathematics Magazine} \textbf{13}(22) (2026), 21--30. DOI 10.2478/rmm-2026-0002.
+\bibitem{Lean} L.~de Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in: \emph{Automated
+Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{ORT} L.~Perron and F.~Didier, CP-SAT, Google OR-Tools, \url{https://developers.google.com/optimization}.
+\end{thebibliography}
+
+\end{document}

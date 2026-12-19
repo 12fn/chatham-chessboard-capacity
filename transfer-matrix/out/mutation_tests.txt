@@ -1,0 +1,25 @@
+rejected (good): C++ rule mutation 1 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): C++ rule mutation 2 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): C++ rule mutation 4 [ w3:REJECTED w4:same w5:REJECTED w6:REJECTED ]
+rejected (good): C++ rule mutation 5 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:same ]
+rejected (good): C++ rule mutation 6 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): Java rule mutation 1 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): Java rule mutation 2 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): Java rule mutation 4 [ w3:REJECTED w4:same w5:REJECTED w6:REJECTED ]
+rejected (good): Java rule mutation 6 [ w3:REJECTED w4:REJECTED w5:REJECTED w6:REJECTED ]
+rejected (good): cpp table w=3: one maximum raised by 1
+rejected (good): cpp table w=3: domination flags removed
+rejected (good): cpp table w=3: one rook-column set deleted
+rejected (good): java table w=3: one maximum lowered by 1 (cross-check must catch)
+rejected (good): java table w=3: domination flags of one set cleared
+rejected (good): cpp table w=5: one maximum raised by 1
+rejected (good): cpp table w=5: domination flags removed
+rejected (good): cpp table w=5: one rook-column set deleted
+rejected (good): java table w=5: one maximum lowered by 1 (cross-check must catch)
+rejected (good): java table w=5: domination flags of one set cleared
+rejected (good): cpp table w=7: one maximum raised by 1
+rejected (good): cpp table w=7: domination flags removed
+rejected (good): cpp table w=7: one rook-column set deleted
+rejected (good): java table w=7: one maximum lowered by 1 (cross-check must catch)
+rejected (good): java table w=7: domination flags of one set cleared
+mutations rejected: 24, not rejected: 0

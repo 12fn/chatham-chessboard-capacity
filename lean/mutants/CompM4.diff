@@ -1,0 +1,8 @@
+66c66
+< def P4 (_D : List Bool) (A B C : List Nat) : Bool := cnt A + cnt B + cnt C ≤ 8
+---
+> def P4 (_D : List Bool) (A B C : List Nat) : Bool := cnt A + cnt B + cnt C ≤ 7
+85c85
+< theorem check3 : tripleOK 3 P3 = true := by decide +kernel
+---
+> theorem check3x : tripleOK 3 P3 = true := by decide +kernel

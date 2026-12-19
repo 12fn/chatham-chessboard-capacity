@@ -1,0 +1,9 @@
+The text and figures of the paper in paper/ (paper.tex and paper.pdf)
+are copyright 2026 Finnegan Norris and are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+To view a copy of this license, visit
+https://creativecommons.org/licenses/by/4.0/
+
+All other files in this repository (code, certificate data, Lean sources) are
+licensed under the Apache License 2.0; see LICENSE.

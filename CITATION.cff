@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below, and cite Chatham's 2024 and 2026 papers for the problem."
+title: "The full capacity of the m x n chessboard"
+type: software
+authors:
+  - family-names: Norris
+    given-names: Finnegan
+    affiliation: Independent researcher
+date-released: 2026-12-19
+year: 2026
+url: "https://github.com/12fn/chatham-chessboard-capacity"
+repository-code: "https://github.com/12fn/chatham-chessboard-capacity"
+license: Apache-2.0
+keywords:
+  - non-attacking chess pieces
+  - transfer matrix
+  - computer-assisted proof
+  - Lean 4
+references:
+  - type: article
+    authors:
+      - family-names: Chatham
+        given-names: Doug
+    title: "Arrangements of mutually non-attacking chess pieces of mixed type"
+    journal: "Recreational Mathematics Magazine"
+    volume: 11
+    issue: 18
+    year: 2024
+    doi: 10.2478/rmm-2024-0001
+  - type: article
+    authors:
+      - family-names: Chatham
+        given-names: Doug
+    title: "How many mutually non-attacking, non-knight pieces can we place on an m x n chessboard?"
+    journal: "Recreational Mathematics Magazine"
+    volume: 13
+    issue: 22
+    year: 2026
+    doi: 10.2478/rmm-2026-0002

@@ -1,0 +1,13 @@
+w=8 D=0 m=1 max=8 states=65536
+w=8 D=0 m=2 max=16 states=2315222
+w=8 D=0 m=3 max=16 states=2315222 DOM3=no(2315221)
+w=8 D=0 m=4 max=24 states=2315222 DOM3=no(2249686)
+w=8 D=0 m=5 max=32 states=2315222 DOM3=YES
+w=8 D=0 m=6 max=32 states=2315222 DOM3=YES
+w=8 D=0 m=7 max=40 states=2315222 DOM3=YES
+w=8 D=0 m=8 max=48 states=2315222 DOM3=YES
+w=8 D=0 m=9 max=48 states=2315222 DOM3=YES
+w=8 D=0 m=10 max=56 states=2315222 DOM3=YES
+w=8 D=0 m=11 max=64 states=2315222 DOM3=YES
+w=8 D=0 m=12 max=64 states=2315222 DOM3=YES
+w=8 D=0 m=13 max=72 states=2315222 DOM3=YES

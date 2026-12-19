@@ -1,0 +1,1 @@
+PASS: widths 3..7, 248 rook-column sets, 4243344 states, 1323474799 triple checks: M_D(m) <= f(m,w) for all m >= 1

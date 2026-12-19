@@ -1,0 +1,8 @@
+w=3 D=0 rows=64 states=590 K=12
+w=3 D=1 rows=17 states=140 K=6
+w=3 D=2 rows=17 states=140 K=6
+w=3 D=3 rows=6 states=32 K=6
+w=3 D=4 rows=17 states=140 K=6
+w=3 D=5 rows=6 states=32 K=6
+w=3 D=6 rows=6 states=32 K=6
+w=3 D=7 rows=4 states=16 K=6

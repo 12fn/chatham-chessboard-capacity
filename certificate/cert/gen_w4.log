@@ -1,0 +1,16 @@
+w=4 D=0 rows=256 states=3235 K=6
+w=4 D=1 rows=65 states=663 K=6
+w=4 D=2 rows=65 states=1016 K=6
+w=4 D=3 rows=18 states=167 K=6
+w=4 D=4 rows=65 states=1016 K=6
+w=4 D=5 rows=18 states=167 K=6
+w=4 D=6 rows=18 states=296 K=6
+w=4 D=7 rows=7 states=45 K=6
+w=4 D=8 rows=65 states=663 K=6
+w=4 D=9 rows=18 states=161 K=6
+w=4 D=10 rows=18 states=167 K=6
+w=4 D=11 rows=7 states=43 K=6
+w=4 D=12 rows=18 states=167 K=6
+w=4 D=13 rows=7 states=43 K=6
+w=4 D=14 rows=7 states=45 K=6
+w=4 D=15 rows=5 states=25 K=6

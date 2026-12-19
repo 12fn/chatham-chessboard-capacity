@@ -1,0 +1,25 @@
+# Lean build outputs
+.lake/
+build/
+*.olean
+*.ilean
+lean/Pot*.lean.txt
+# compiled programs
+*.o
+a.out
+check_cert
+gen_cert
+rowdp
+brute
+mydp
+*.class
+# temporary directories of the mutation tests
+mut.*
+# Python
+__pycache__/
+*.pyc
+# LaTeX
+paper/*.aux
+paper/*.log
+*.synctex.gz
+.DS_Store
