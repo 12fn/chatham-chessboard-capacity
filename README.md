@@ -134,6 +134,12 @@ tectonic paper/paper.tex
 
 ## Prior work and credit
 
+**Prior-work audit (audited 19 December 2026).**
+
+[Chatham’s 2024 Table 2](https://reference-global.com/download/article/10.2478/rmm-2024-0001.pdf#page=14) reports maxima including all 36 boards with 3 ≤ m,n ≤ 8. Omitting kings preserves the maximum because a pawn can replace a king. [Proposition 5 and Figure 13](https://reference-global.com/download/article/10.2478/rmm-2024-0001.pdf#page=10) already supply both lower constructions. Counting the period-four strip gives 2a(4b+2)+1 pieces on 3a×(4b+2) boards and 8b+8 on 3×(4b+3) boards, each one above the [knight-free optimum](https://reference-global.com/download/article/10.2478/rmm-2026-0002.pdf#page=6) in the stated ranges. [Chatham (2026)](https://reference-global.com/download/article/10.2478/rmm-2026-0002.pdf#page=9) proved 8 on 3×3 and 6a+2i for two columns with m = 4a+i, 0 ≤ i ≤ 3, and suggested a gap of at most one for wider boards from experiments.
+
+Our contribution is the general upper proof and the exact classification of when the extra piece is possible.
+
 The problem, the knight-free capacity kf(m,n), the two-column value and the knight-free lower-bound patterns are
 D. Chatham's (RMM 2026, above). The question of the maximum number of mutually non-attacking pieces of mixed type is
 Open question 1 of Chatham's 2024 paper, which also contains the knighted three-row block used here (Prop. 5), the
